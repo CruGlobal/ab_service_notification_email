@@ -4,7 +4,17 @@
 import AB from "@digiserve/ab-utils";
 import nodeMailer from "nodemailer";
 
-const config = AB.config("notification_email");
+// AB.config() returns a Promise in ab-utils 1.11+ (a plain object before).
+// Promise.resolve() handles both. Read it once, on the first send().
+let configPromise = null;
+function getConfig() {
+   if (!configPromise) {
+      configPromise = Promise.resolve(AB.config("notification_email")).then(
+         (c) => c ?? {},
+      );
+   }
+   return configPromise;
+}
 var transports = {};
 
 export default {
@@ -17,9 +27,10 @@ export default {
     *        The email definition to send.
     * @return {Promise}
     */
-   send: function (transportKey, email) {
+   send: async function (transportKey, email) {
       // format 1:  send('smtp', { to:'', from:'', ... });
       // format 2:  send({to:'', from:'', ... });
+      const config = await getConfig();
       return new Promise((resolve, reject) => {
          // verify params properly set
          if (typeof transportKey == "object") {
@@ -33,6 +44,7 @@ export default {
             var err = new Error(msg);
             console.log(err);
             reject(err);
+            return;
          } else {
             // make sure an instance of transport is created
             if (!transports[transportKey]) {
