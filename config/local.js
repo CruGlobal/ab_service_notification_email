@@ -45,6 +45,14 @@ export default {
          // if using port 465, set this to {true}
          // otherwise use {false}
 
+         connectionTimeout: env("SMTP_CONNECTION_TIMEOUT", 5000),
+         // {int} ms
+         // how long to wait for the connection to the smtp server to open.
+         // nodemailer's default is 2 minutes. When the host name also has an
+         // IPv6 address that does not answer, nodemailer may pick it and wait
+         // that long before it tries the next address. This does not limit
+         // sending the message itself (socketTimeout covers that).
+
          auth: env("SMTP_AUTH", {
             type: "login",
             user: env("SMTP_USER", "some.user@url.com"),
